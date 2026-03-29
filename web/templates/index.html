@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project MAIEUTIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main: #212121;
+    --bg-sidebar: #171717;
+    --text-primary: #ECECEC;
+    --text-muted: #B4B4B4;
+    --border-color: rgba(255, 255, 255, 0.1);
+    --bubble-user: #2F2F2F;
+    --hover-color: rgba(255, 255, 255, 0.05);
+    --accent: #10a37f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 260px;
+    background-color: var(--bg-sidebar);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    transition: width 0.3s ease;
+  }
+
+  .sidebar-header {
+    padding: 20px 16px;
+  }
+
+  .logo-title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--text-primary);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .sidebar-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 12px;
+  }
+
+  /* Subjects */
+  .subject-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+    text-align: left;
+    margin-bottom: 2px;
+  }
+
+  .subject-btn:hover {
+    background-color: var(--hover-color);
+  }
+
+  .subject-btn.active {
+    background-color: var(--hover-color);
+    font-weight: 500;
+  }
+
+  .subject-icon { font-size: 16px; }
+
+  /* Profile Panel Minimalist */
+  .profile-panel {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border-color);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .profile-title {
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+
+  .profile-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .profile-row span:last-child {
+    color: var(--text-primary);
+  }
+
+  /* ── Main Chat Area ── */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .topbar {
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  .messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 30px;
+    scroll-behavior: smooth;
+  }
+  
+  .messages-container::-webkit-scrollbar { width: 8px; }
+  .messages-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+  .chat-layout {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 24px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Empty State */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  
+  .empty-logo {
+    width: 48px; height: 48px;
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .empty-state h2 { font-size: 24px; margin-bottom: 8px; font-weight: 600; color: var(--text-primary); }
+  .empty-state p { font-size: 14px; max-width: 400px; line-height: 1.5; }
+
+  /* Message Formatting */
+  .message {
+    display: flex;
+    margin-bottom: 24px;
+    font-size: 15px;
+    line-height: 1.6;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user { justify-content: flex-end; }
+  
+  .bubble-user {
+    background-color: var(--bubble-user);
+    padding: 12px 20px;
+    border-radius: 20px;
+    border-bottom-right-radius: 4px;
+    max-width: 80%;
+  }
+
+  .message.tutor {
+    padding-right: 20px;
+  }
+
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 4px;
+    display: flex; flex-shrink: 0;
+    align-items: center; justify-content: center;
+    font-size: 14px; margin-right: 16px;
+    margin-top: 4px;
+  }
+
+  .avatar.tutor { background: transparent; }
+
+  .bubble-tutor {
+    flex: 1;
+    padding-top: 8px;
+  }
+
+  .hint-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-muted);
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    margin-top: 8px;
+  }
+
+  /* Input Area */
+  .input-wrapper {
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 24px 24px;
+  }
+
+  .input-box {
+    position: relative;
+    background-color: var(--bubble-user);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 24px;
+    padding: 12px 48px 12px 16px;
+    display: flex;
+    align-items: flex-end;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+  }
+
+  .input-field {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 15px;
+    resize: none;
+    height: 24px;
+    max-height: 200px;
+    line-height: 1.5;
+  }
+
+  .input-field:focus { outline: none; }
+  .input-field::placeholder { color: var(--text-muted); }
+
+  .send-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: #fff;
+    color: #000;
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .send-btn:hover { opacity: 0.8; }
+  .send-btn:disabled { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.5); cursor: not-allowed; }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* Status / Thinking */
+  .thinking { color: var(--text-muted); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .thinking .dot {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--text-muted);
+    animation: pulse 1.5s infinite ease-in-out;
+  }
+  .thinking .dot:nth-child(2) { animation-delay: 0.2s; }
+  .thinking .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(0.8); opacity: 0.5; }
+    50% { transform: scale(1.2); opacity: 1; }
+  }
+
+  /* Banners / Alerts */
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: var(--text-primary); color: #000;
+    padding: 8px 16px; border-radius: 4px; font-size: 13px; font-weight: 500;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1000;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 768px) {
+    .sidebar { position: absolute; left: -260px; z-index: 10; height: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo-title">Maieutic</div>
+    <div class="logo-sub">Socratic GenAI Tutor</div>
+  </div>
+
+  <div class="sidebar-content">
+    <div style="font-size: 11px; color: var(--text-muted); margin: 16px 12px 8px;">Subjects</div>
+    <button class="subject-btn active" data-subject="python" onclick="selectSubject(this)">
+      <span class="subject-icon">📝</span> Python
+    </button>
+    <button class="subject-btn" data-subject="dsa" onclick="selectSubject(this)">
+      <span class="subject-icon">🌲</span> DSA
+    </button>
+    <button class="subject-btn" data-subject="math" onclick="selectSubject(this)">
+      <span class="subject-icon">∑</span> Math
+    </button>
+    <button class="subject-btn" data-subject="physics" onclick="selectSubject(this)">
+      <span class="subject-icon">⚛️</span> Physics
+    </button>
+    <button class="subject-btn" data-subject="general" onclick="selectSubject(this)">
+      <span class="subject-icon">✨</span> General
+    </button>
+
+    <button style="margin-top:16px; width: 100%; border-radius:8px; padding: 8px; border:1px solid var(--border-color); background:transparent; color:#fff; cursor:pointer;" onclick="startSession()">New Session</button>
+  </div>
+
+  <div class="profile-panel">
+    <div class="profile-title">Thinking Profile</div>
+    <div class="profile-row"><span>Session:</span> <span id="p-session">—</span></div>
+    <div class="profile-row"><span>Hints:</span> <span id="p-hints">0</span></div>
+    <div class="profile-row"><span>Turns:</span> <span id="p-turns">0</span></div>
+    <div class="profile-row"><span>Stuck on:</span> <span id="p-stuck">—</span></div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar" id="session-display">Session: Not started</div>
+
+  <div class="messages-container" id="messages-container">
+    <div class="chat-layout" id="messages">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-logo">
+          <svg viewBox="0 0 100 100" width="48" height="48">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#FFD700" stroke-width="8"/>
+            <circle cx="50" cy="50" r="12" fill="none" stroke="#FFD700" stroke-width="8"/>
+            <line x1="50" y1="10" x2="50" y2="90" stroke="#FFD700" stroke-width="6"/>
+            <line x1="10" y1="50" x2="90" y2="50" stroke="#FFD700" stroke-width="6"/>
+            <line x1="21.7" y1="21.7" x2="78.3" y2="78.3" stroke="#FFD700" stroke-width="6"/>
+            <line x1="21.7" y1="78.3" x2="78.3" y2="21.7" stroke="#FFD700" stroke-width="6"/>
+          </svg>
+        </div>
+        <h2>How can I guide you today?</h2>
+        <p>I won't give you the standard answers. Instead, I'll ask questions to help you discover the truth yourself.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-wrapper">
+    <div class="input-box">
+      <textarea id="input" class="input-field" placeholder="Message Maieutic..." rows="1" disabled onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-white dark:text-black"><path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </button>
+    </div>
+    <div class="disclaimer">Project Maieutic can make mistakes. Always verify information.</div>
+  </div>
+</main>
+
+<script>
+  let sessionId = null;
+  let selectedSubject = "python";
+  let turnCount = 0;
+
+  const CHAKRA_SVG = `<svg viewBox="0 0 100 100" width="100%" height="100%">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#FFD700" stroke-width="8"/>
+    <circle cx="50" cy="50" r="12" fill="none" stroke="#FFD700" stroke-width="8"/>
+    <line x1="50" y1="10" x2="50" y2="90" stroke="#FFD700" stroke-width="6"/>
+    <line x1="10" y1="50" x2="90" y2="50" stroke="#FFD700" stroke-width="6"/>
+    <line x1="21.7" y1="21.7" x2="78.3" y2="78.3" stroke="#FFD700" stroke-width="6"/>
+    <line x1="21.7" y1="78.3" x2="78.3" y2="21.7" stroke="#FFD700" stroke-width="6"/>
+  </svg>`;
+
+  function selectSubject(btn) {
+    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedSubject = btn.dataset.subject;
+  }
+
+  async function startSession() {
+    const res = await fetch('/api/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject: selectedSubject })
+    });
+    const data = await res.json();
+    sessionId = data.session_id;
+    turnCount = 0;
+
+    document.getElementById('session-display').textContent = `Session: ${sessionId}`;
+    document.getElementById('p-session').textContent = sessionId;
+    document.getElementById('input').disabled = false;
+    document.getElementById('send-btn').disabled = false;
+
+    const msgs = document.getElementById('messages');
+    msgs.innerHTML = '';
+
+    appendMessage('tutor', data.welcome, 0);
+    showToast('Session started');
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('input');
+    const message = input.value.trim();
+    if (!message || !sessionId) return;
+
+    input.value = '';
+    autoResize(input);
+    document.getElementById('send-btn').disabled = true;
+
+    appendMessage('user', message);
+    showThinking();
+
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: sessionId, message })
+      });
+      const data = await res.json();
+
+      hideThinking();
+
+      if (data.error) {
+        appendMessage('tutor', '⚠️ ' + data.error);
+      } else {
+        turnCount++;
+        appendMessage('tutor', data.response, data.hint_depth);
+        updateProfile(data);
+      }
+    } catch (e) {
+      hideThinking();
+      appendMessage('tutor', '⚠️ Network error. Please try again.');
+    }
+
+    document.getElementById('send-btn').disabled = false;
+    fetchProfile();
+  }
+
+  function appendMessage(role, text, hintDepth) {
+    const msgs = document.getElementById('messages');
+    
+    if (role === 'user') {
+      const div = document.createElement('div');
+      div.className = 'message user';
+      div.innerHTML = `<span class="bubble-user">${text}</span>`;
+      msgs.appendChild(div);
+    } else {
+      const div = document.createElement('div');
+      div.className = 'message tutor';
+      let html = `<div class="avatar tutor">${CHAKRA_SVG}</div><div class="bubble-tutor">${text}`;
+      if (hintDepth) { html += `<br><span class="hint-badge">Hint #${hintDepth}</span>`; }
+      html += `</div>`;
+      div.innerHTML = html;
+      msgs.appendChild(div);
+    }
+    scrollToBottom();
+  }
+
+  function showThinking() {
+    const msgs = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'message tutor';
+    div.id = 'thinking';
+    div.innerHTML = `<div class="avatar tutor">${CHAKRA_SVG}</div>
+      <div class="bubble-tutor thinking">Thinking <div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+    msgs.appendChild(div);
+    scrollToBottom();
+  }
+
+  function hideThinking() {
+    const t = document.getElementById('thinking');
+    if (t) t.remove();
+  }
+
+  function scrollToBottom() {
+    const c = document.getElementById('messages-container');
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function updateProfile(data) {
+    document.getElementById('p-hints').textContent = data.hint_depth || 0;
+    document.getElementById('p-turns').textContent = turnCount;
+    document.getElementById('p-stuck').textContent = (data.stuck_reason || '—').replace('_', ' ');
+  }
+
+  async function fetchProfile() {
+    if (!sessionId) return;
+    try {
+      const res = await fetch(`/api/profile?session_id=${sessionId}`);
+      const data = await res.json();
+      if (!data.error) {
+        document.getElementById('p-hints').textContent = data.hints_given || 0;
+        document.getElementById('p-turns').textContent = data.turns || 0;
+        document.getElementById('p-stuck').textContent = (data.stuck_pattern || '—').replace('_', ' ');
+      }
+    } catch (e) { }
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = '24px';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+  }
+
+  function showToast(msg) {
+    const b = document.getElementById('toast');
+    b.textContent = msg;
+    b.classList.add('show');
+    setTimeout(() => b.classList.remove('show'), 2000);
+  }
+</script>
+
+</body>
+</html>
